@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>꿀팁 공유하기 - Travelflix</title>
+    <link rel="stylesheet" href="index.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&family=Noto+Sans+KR:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background: #141414;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        .share-container {
+            background: #181818;
+            padding: 3rem;
+            border-radius: 8px;
+            width: 100%;
+            max-width: 600px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.8);
+        }
+    </style>
+</head>
+<body>
+    <div class="share-container modal-content" style="box-shadow: none; transform: none; padding: 0;">
+        <h2 class="modal-title">꿀팁 대방출</h2>
+        <p class="modal-desc">나만 아는 여행 정보, 일정, 숨겨진 맛집을 다른 여행자들과 공유해주세요!</p>
+        <form id="share-tip-form">
+            <input type="text" id="tip-location" class="modal-input" placeholder="여행지 (예: 파리, 방콕...)" value="" required autocomplete="off">
+            <textarea id="tip-info" class="modal-textarea" rows="4" placeholder="나만의 특별한 여행 정보, 꿀팁을 적어주세요."></textarea>
+            <textarea id="tip-itinerary" class="modal-textarea" rows="4" placeholder="추천하는 핵심 일정을 공유해주세요."></textarea>
+            <textarea id="tip-restaurant" class="modal-textarea" rows="4" placeholder="절대 실패하지 않는 찐 맛집은 어디인가요?"></textarea>
+            <button type="submit" class="modal-btn">공유하기</button>
+            <button type="button" class="modal-btn" style="background:#333; margin-top:0.5rem;" onclick="window.close()">닫기</button>
+        </form>
+    </div>
+
+    <script>
+        const tipsData = {
+            "방콕": {
+                info: "짜뚜짝 주말 시장은 아침 일찍(9시경) 가셔야 덜 덥고 쾌적하게 흥정하기도 좋아요! 방콕 왕궁 입장 시에는 반바지나 민소매가 엄격하게 금지되니, 얇고 시원한 '코끼리 바지'를 미리 준비해 가시면 최고입니다 🐘",
+                itinerary: "✨ 1일차: 숙소 도착 -> 카오산 로드에서 길거리 팟타이 부수기 & 발 마사지\n✨ 2일차: 왓 아룬 새벽사원 방문 후 인생샷 -> 시원한 룸피니 공원 산책 -> 아이콘시암 야경\n✨ 3일차: 짜뚜짝 시장 쇼핑 싹쓸이 -> 가성비 좋은 무카타 먹방 🥩",
+                restaurant: "팟타이는 유명한 고급 프랜차이즈보다, 람부뜨리 거리 안쪽 길거리 포장마차가 찐으로 맛있습니다. 가격도 50바트밖에 안 해요! 땅콩 가루와 칠리 가루를 팍팍 뿌려 드세요 🍜"
+            },
+            "도쿄": {
+                info: "교통카드(Suica/Pasmo)는 필수입니다! 아이폰 유저는 애플페이에 바로 등록 가능하니 미리 설정하세요. 그리고 맛집은 구글 평점 4.0 이상이면 실패할 확률이 거의 없습니다.",
+                itinerary: "✨ 1일차: 나리타 공항 도착 -> 숙소 체크인 -> 시부야 스카이 전망대 야경\n✨ 2일차: 아사쿠사 센소지 구경 -> 긴자 프리미엄 쇼핑 -> 신주쿠 오모이데 요코초 감성 술집\n✨ 3일차: 하라주쿠 타케시타 거리 -> 오모테산도 카페 투어 -> 도쿄 타워 마무리 🗼",
+                restaurant: "이치란 라멘도 좋지만, 신주쿠의 '후운지' 츠케멘을 꼭 드셔보세요. 엄청난 감칠맛을 경험할 수 있습니다! 웨이팅은 길지만 가치가 충분해요 🍜"
+            },
+            "싱가포르": {
+                info: "껌은 반입 금지이니 주의하세요! 대중교통이 매우 잘 되어 있어 MRT만 타도 어디든 갈 수 있습니다. 가든스 바이 더 베이 슈퍼트리쇼 시간(19:45, 20:45)을 미리 체크하세요.",
+                itinerary: "✨ 1일차: 창이 공항 쥬얼 감상 -> 숙소 -> 클락키 야경 보며 맥주 한 잔\n✨ 2일차: 가든스 바이 더 베이 -> 마리나 베이 샌즈 전망대 -> 스펙트라 분수쇼\n✨ 3일차: 유니버설 스튜디오 또는 센토사 섬 해변 휴식 -> 뉴턴 호커센터 칠리크랩 🦀",
+                restaurant: "비싼 식당보다 '뉴턴 호커센터 27번, 31번' 같은 곳이 훨씬 저렴하고 맛있습니다. 시리얼 새우와 칠리크랩은 인생 메뉴입니다! 🍤"
+            },
+            "이탈리아": {
+                info: "식당에서 자릿세(Coperto)를 받는 건 일반적이니 당황하지 마세요. 소매치기가 많으므로 가방은 항상 앞으로 메고, 현금보다는 트래블카드를 주로 사용하시는 걸 추천합니다.",
+                itinerary: "✨ 1일차: 로마 콜로세움 & 포로 로마노 투어 -> 트레비 분수 소원 빌기\n✨ 2일차: 바티칸 박물관 투어 -> 성 베드로 성당 -> 천사들의 성 야경\n✨ 3일차: 피렌체로 이동 -> 두오모 쿠폴라 등반 -> 티본 스테이크 먹방 🍖",
+                restaurant: "나폴리에 가신다면 'L'Antica Pizzeria da Michele' 피자를 꼭 드세요. 메뉴는 딱 두 가지뿐이지만 인생 최고의 피자를 맛보게 될 겁니다 🍕"
+            },
+            "제주도": {
+                info: "렌터카는 완전자차 보험을 무조건 추천합니다! 제주의 바람은 생각보다 강하니 모자나 얇은 겉옷을 꼭 챙기세요. 인기 카페나 식당은 미리 '캐치테이블'이나 '예써' 앱으로 원격 줄서기를 하세요.",
+                itinerary: "✨ 1일차: 공항 도착 -> 애월 해안도로 드라이브 -> 협재 해수욕장 노을\n✨ 2일차: 성산 일출봉 등반 또는 광치기 해변 -> 섭지코지 산책 -> 성산 흑돼지 구이\n✨ 3일차: 남쪽 서귀포 이동 -> 천지연 폭포 -> 올레시장 먹거리 탐방 🍊",
+                restaurant: "연동에 위치한 '올래국수'의 고기국수는 제주 여행 필수 코스입니다. 국물이 진하고 고기가 푸짐해요! 수요일은 휴무이니 꼭 확인하세요 🍜"
+            },
+            "일본": {
+                info: "일본은 아직 현금을 받는 곳이 많습니다. 동전 지갑을 꼭 챙기시고, 1엔/5엔/10엔 등 동전 처리가 중요해요! 온천(료칸) 이용 시 문신이 있으면 이용이 제한될 수 있으니 미리 확인하세요.",
+                itinerary: "✨ 1일차: 오사카 도톤보리 글리코상 인증샷 -> 쿠로몬 시장 먹방\n✨ 2일차: 교토 이동 -> 기요미즈데라(청수사) 산책 -> 기온 거리 게이샤 찾기\n✨ 3일차: 유니버설 스튜디오 재팬(USJ) 하루 종일 즐기기 🎢",
+                restaurant: "오사카 '모토무라 규카츠'는 줄이 길지만 입에서 녹는 고기 맛이 일품입니다. 개인 화로에 직접 구워 먹는 재미도 쏠쏠해요 🥩"
+            },
+            "중국": {
+                info: "알리페이(Alipay) 또는 위챗페이 연동은 입국 전 필수입니다! 길거리 음식도 모두 페이로 결제해요. 그리고 구글, 유튜브를 사용하려면 로밍을 하거나 VPN을 미리 준비하셔야 합니다.",
+                itinerary: "✨ 1일차: 상하이 와이탄 야경 -> 난징동루 보행자 거리 쇼핑\n✨ 2일차: 상하이 디즈니랜드 또는 예원 산책 -> 신천지 분위기 좋은 카페\n✨ 3일차: 베이징 이동 시 만리장성 등반 -> 자금성 역사 투어 🏯",
+                restaurant: "중국 본토의 '하이디라오' 훠궈는 서비스 수준이 다릅니다! 현지에서만 맛볼 수 있는 소스 조합과 면 쇼를 꼭 경험해보세요 🍲"
+            },
+            "코타키나발루": {
+                info: "세계 3대 석양을 보기 위해 워터프론트나 탄중아루 해변 일몰 시간을 미리 확인하세요. 그랩(Grab) 호출이 매우 저렴하고 잘 잡히니 적극 활용하세요. 모기 기피제는 필수입니다!",
+                itinerary: "✨ 1일차: 공항 도착 -> 호텔 휴식 -> 워터프론트에서 첫 석양 감상\n✨ 2일차: 사피 섬 또는 마누칸 섬 호핑 투어 -> 스노클링 -> 씨푸드 디너\n✨ 3일차: 반딧불 투어 (인생샷 가능) -> 야시장 망고 쇼핑 🥭",
+                restaurant: "해산물 식당 '웰컴 씨푸드'에서 버터 가리비와 칠리 크랩을 꼭 드세요. 가격도 착하고 맛도 한국인 입맛에 딱 맞습니다 🍤"
+            },
+            "홍콩": {
+                info: "옥토퍼스 카드는 교통뿐만 아니라 편의점, 식당에서도 만능입니다. 홍콩의 에어컨은 매우 강력하니 얇은 가디건은 필수예요! 빅토리아 피크 트램은 해 질 녘보다 약간 일찍 가야 대기가 적습니다.",
+                itinerary: "✨ 1일차: 침사추이 스타의 거리 -> 심포니 오브 라이즈 감상\n✨ 2일차: 센트럴 미드레벨 에스컬레이터 -> 소호 거리 벽화 인증샷 -> 피크트램 야경\n✨ 3일차: 코즈웨이 베이 쇼핑 투어 -> 딤섬 맛집 도장 깨기 🥟",
+                restaurant: "미쉐린 1스타 '팀호완'의 차슈 바오번은 달콤 짭짤한 맛이 일품입니다. 가격까지 저렴해서 부담 없이 즐기기 좋아요 🥟"
+            }
+        };
+
+        const urlParams = new URLSearchParams(window.location.search);
+        let loc = urlParams.get('location') || "방콕";
+        
+        // Populate inputs
+        document.getElementById('tip-location').value = loc;
+        
+        const currentData = tipsData[loc] || tipsData["방콕"];
+        document.getElementById('tip-info').value = currentData.info;
+        document.getElementById('tip-itinerary').value = currentData.itinerary;
+        document.getElementById('tip-restaurant').value = currentData.restaurant;
+
+        document.getElementById('share-tip-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            alert('소중한 정보가 공유되었습니다. 감사합니다!');
+            window.close();
+        });
+    </script>
+</body>
+</html>
